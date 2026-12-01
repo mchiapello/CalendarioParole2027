@@ -1,0 +1,100 @@
+:root {
+  --sfondo: #f7f3ea;
+  --carta: #fffdf8;
+  --testo: #26221c;
+  --tenue: #6d655a;
+  --bordo: #ddd4c3;
+  --accento: #8a2f24;
+  --su-accento: #fff;
+  --giusto: #2e6b3f;
+  --errato: #a32d2d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #181613;
+    --carta: #221f1b;
+    --testo: #ece6da;
+    --tenue: #a89f91;
+    --bordo: #3a352e;
+    --accento: #e08a74;
+    --su-accento: #1b120f;
+    --giusto: #84c795;
+    --errato: #ef8f8f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 42rem;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: 1.05rem/1.55 system-ui, sans-serif;
+}
+h1, h2 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
+h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+h2 { margin: 0 0 .75rem; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+button, input {
+  font: inherit;
+  color: inherit;
+  background: var(--carta);
+  border: 1px solid var(--bordo);
+  border-radius: .5rem;
+  padding: .55rem .9rem;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accento); }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+nav button[aria-current="page"], button.primario {
+  background: var(--accento);
+  border-color: var(--accento);
+  color: var(--su-accento);
+}
+.scheda {
+  background: var(--carta);
+  border: 1px solid var(--bordo);
+  border-radius: .9rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.parola { font-size: clamp(2rem, 9vw, 3.2rem); margin: 0; overflow-wrap: anywhere; }
+.tenue { color: var(--tenue); font-size: .95rem; }
+.definizione { font-size: 1.2rem; }
+.esempio { font-style: italic; border-left: 3px solid var(--accento); padding-left: .9rem; margin-left: 0; }
+.numeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; text-align: center; }
+.numeri div { background: var(--carta); border: 1px solid var(--bordo); border-radius: .75rem; padding: .75rem .25rem; }
+.numeri strong { display: block; font-size: 1.6rem; }
+.opzioni { display: grid; gap: .6rem; margin: 1rem 0; }
+.opzioni button { text-align: left; }
+.opzioni button.giusta { border: 2px solid var(--giusto); }
+.opzioni button.sbagliata { border: 2px solid var(--errato); }
+.esito.giusto { color: var(--giusto); }
+.esito.errato { color: var(--errato); }
+form, .azioni { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+form input { flex: 1; min-width: 12rem; }
+.cerca { width: 100%; margin-bottom: 1rem; }
+details { background: var(--carta); border: 1px solid var(--bordo); border-radius: .6rem; padding: .6rem .9rem; margin-bottom: .5rem; }
+summary { cursor: pointer; font-weight: 600; }
+.periodi, .scorri { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.periodi button[aria-pressed="true"] { border: 2px solid var(--accento); font-weight: 600; }
+.scorri h2 { flex: 1; text-align: center; margin: 0; font-size: 1.2rem; }
+.giorni { list-style: none; padding: 0; }
+.giorni li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .5rem 0; border-bottom: 1px solid var(--bordo); }
+h3 { margin: 1.5rem 0 .5rem; font-size: 1.05rem; }
+.scheda h3:first-child { margin-top: 0; }
+
+/* ---------- Elementi condivisi tra home, adulti e bambini ---------- */
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1.25rem; font-size: .95rem; }
+.barra a { color: var(--tenue); text-decoration: none; }
+.barra a:hover, .barra a[aria-current="page"] { color: var(--accento); }
+.barra .marchio { font-family: Georgia, "Times New Roman", serif; font-weight: 700; color: var(--testo); }
+.barra nav { margin: 0; gap: 1rem; }
+.sottotitolo { margin: -.5rem 0 1rem; color: var(--tenue); }
+.scelte { display: grid; gap: 1rem; margin-top: 1.5rem; }
+a.scelta { display: block; color: inherit; text-decoration: none; background: var(--carta); border: 1px solid var(--bordo); border-radius: .9rem; padding: 1.25rem 1.5rem; }
+a.scelta:hover { border-color: var(--accento); }
+a.scelta h2 { margin: 0 0 .25rem; color: var(--accento); }
+a.scelta p { margin: 0; color: var(--tenue); }
+a.scelta .icona { font-size: 2rem; display: block; margin-bottom: .25rem; }

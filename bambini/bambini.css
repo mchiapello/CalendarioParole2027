@@ -1,0 +1,50 @@
+/* Calendario dei bambini: usa i colori, i caratteri e i componenti di ../stile.css */
+.progresso { height: .7rem; border-radius: 99px; background: var(--bordo); overflow: hidden; margin: .5rem 0 .25rem; }
+.progresso > div { height: 100%; width: 0; background: var(--accento); transition: width .6s; }
+.conta { color: var(--tenue); font-size: .95rem; margin-bottom: 1rem; }
+
+.mese { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .75rem; }
+.mese h2 { margin: 0; text-transform: capitalize; }
+.mese button { width: 2.8rem; height: 2.8rem; padding: 0; font-size: 1.2rem; }
+.mese button:disabled { opacity: .35; }
+
+.griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; }
+.dow { text-align: center; color: var(--tenue); font-size: .8rem; font-weight: 600; }
+.porta {
+  aspect-ratio: 1; padding: 0; position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1;
+  font-family: Georgia, "Times New Roman", serif; font-size: clamp(1rem, 4.5vw, 1.4rem); font-weight: 700;
+  background: color-mix(in srgb, var(--accento) 16%, var(--carta));
+  border: 1px solid color-mix(in srgb, var(--accento) 45%, var(--bordo));
+  border-radius: .7rem;
+}
+.porta.bloccata { background: transparent; border-style: dashed; color: var(--tenue); opacity: .55; cursor: not-allowed; }
+.porta.oggi { background: var(--accento); color: var(--su-accento); border-color: var(--accento); animation: pulsa 1.5s infinite; }
+.porta.aperta { background: var(--carta); border-color: var(--bordo); }
+.porta.aperta small { font-size: clamp(1rem, 4vw, 1.4rem); margin-top: .15rem; }
+.porta.aperta .n { position: absolute; top: .2rem; left: .35rem; font-size: .65rem; color: var(--tenue); font-weight: 400; }
+.vuota { visibility: hidden; }
+@keyframes pulsa { 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .porta.oggi { animation: none; } }
+
+.invito { text-align: center; }
+.invito .azioni { justify-content: center; margin-bottom: 0; }
+
+.album { display: grid; gap: .5rem; }
+.album .voce { display: flex; gap: .9rem; align-items: center; text-align: left; width: 100%; padding: .6rem .9rem; }
+.album .e { font-size: 2rem; }
+.album b { font-family: Georgia, serif; font-size: 1.15rem; display: block; }
+.album span.d { color: var(--tenue); font-size: .85rem; }
+
+.velo { position: fixed; inset: 0; background: rgba(20,15,10,.6); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 10; }
+.velo.mostra { display: flex; }
+.velo .scheda { width: 100%; max-width: 28rem; max-height: 95vh; overflow: auto; text-align: center; margin: 0; animation: apri .3s ease-out; }
+@keyframes apri { from { transform: scale(.85); opacity: 0; } }
+.emoji { font-size: clamp(5rem, 22vw, 7rem); line-height: 1.1; }
+.velo .parola { color: var(--accento); text-transform: lowercase; }
+.velo .parola.maiusc { text-transform: none; }
+.gioco { background: color-mix(in srgb, var(--accento) 12%, var(--carta)); border-radius: .6rem; padding: .6rem .9rem; margin: 1rem 0; }
+.velo .azioni { justify-content: center; }
+
+.coriandolo { position: fixed; top: -2rem; font-size: 1.6rem; pointer-events: none; z-index: 20; animation: cade linear forwards; }
+@keyframes cade { to { transform: translateY(110vh) rotate(540deg); } }

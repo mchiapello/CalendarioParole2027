@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>365 Parole – bambini</title>
+<link rel="stylesheet" href="../stile.css">
+<link rel="stylesheet" href="bambini.css">
+</head>
+<body>
+<div class="barra">
+  <a class="marchio" href="../">Calendario Parole 2027</a>
+  <nav aria-label="Calendari"><a href="./" aria-current="page">Bambini</a><a href="../adulti/">Adulti</a></nav>
+</div>
+<h1>365 Parole</h1>
+<p class="sottotitolo">Una parola nuova ogni giorno del 2027.</p>
+<div class="progresso" aria-hidden="true"><div id="barra"></div></div>
+<div class="conta" id="conta"></div>
+
+<nav aria-label="Sezioni">
+  <button type="button" id="tab-cal">📅 Calendario</button>
+  <button type="button" id="tab-alb">🏆 Il mio album</button>
+</nav>
+
+<div id="invito"></div>
+<main id="vista"></main>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-label="Parola del giorno">
+  <div class="scheda" id="scheda"></div>
+</div>
+
+<script src="words.js"></script>
+<script>
+"use strict";
+const ANNO = 2027;
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const GIORNI = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const GIOCHI = [
+  "🎯 Gioco: usa la parola in una frase tutta tua!",
+  "👏 Gioco: batti le mani per ogni sillaba. Quante sono?",
+  "✏️ Gioco: disegna questa parola.",
+  "🎭 Gioco: mima la parola senza parlare. Gli altri indovinano!",
+  "🔤 Gioco: con che lettera comincia? Trova un'altra parola con la stessa lettera.",
+  "🎵 Gioco: trova una parola che fa rima.",
+  "🕵️ Gioco: oggi cerca in giro una cosa legata a questa parola.",
+  "📖 Gioco: inventa una storiella di tre frasi con questa parola."
+];
+
+const n0 = new Date();
+const OGGI = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
+const chiave = (m, d) => `${ANNO}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const dataDi = (m, d) => new Date(ANNO, m-1, d);
+const giornoDellAnno = (m, d) => Math.round((dataDi(m,d) - new Date(ANNO,0,1)) / 864e5);
+const parola = (m, d) => {
+  const [w, e, sig, fr] = PAROLE[m][d-1].split("|");
+  return { w, e, sig, fr };
+};
+
+const KEY = "parole2027";
+let aperte = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const salva = () => localStorage.setItem(KEY, JSON.stringify([...aperte]));
+
+const statoGiorno = (m, d) => {
+  const t = dataDi(m, d) - OGGI;
+  if (t > 0) return "bloccata";
+  if (t === 0) return aperte.has(chiave(m,d)) ? "aperta" : "oggi";
+  return aperte.has(chiave(m,d)) ? "aperta" : "libera";
+};
+
+let mese = OGGI.getFullYear() === ANNO ? OGGI.getMonth()+1 : (OGGI.getFullYear() > ANNO ? 12 : 1);
+let tab = "cal";
+const $ = id => document.getElementById(id);
+
+function aggiornaTesta() {
+  $("barra").style.width = (aperte.size / 365 * 100) + "%";
+  $("conta").textContent = `${aperte.size} parole scoperte su 365`;
+  for (const [id, t] of [["tab-cal","cal"],["tab-alb","alb"]]) {
+    if (tab === t) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+  }
+  const h = $("invito");
+  const prima = OGGI < new Date(ANNO,0,1);
+  if (prima) {
+    const g = Math.ceil((new Date(ANNO,0,1) - OGGI) / 864e5);
+    h.innerHTML = `<div class="scheda invito">⏳ Mancano <b>${g}</b> ${g===1?"giorno":"giorni"} al 1° gennaio 2027.<br>La prima porta si apre quel giorno.</div>`;
+  } else if (OGGI.getFullYear() === ANNO && statoGiorno(OGGI.getMonth()+1, OGGI.getDate()) === "oggi") {
+    h.innerHTML = `<div class="scheda invito">🎁 C'è una parola nuova che ti aspetta!<div class="azioni"><button type="button" class="primario" id="vai">Scopri la parola di oggi</button></div></div>`;
+    $("vai").onclick = () => { mese = OGGI.getMonth()+1; apri(mese, OGGI.getDate()); };
+  } else {
+    h.innerHTML = "";
+  }
+}
+
+function disegna() {
+  aggiornaTesta();
+  tab === "cal" ? disegnaMese() : disegnaAlbum();
+}
+
+function disegnaMese() {
+  const offset = (dataDi(mese, 1).getDay() + 6) % 7; // lunedì = 0
+  const n = PAROLE[mese].length;
+  let html = `<div class="mese"><button type="button" id="prec" aria-label="Mese precedente" ${mese===1?"disabled":""}>◀</button><h2>${MESI[mese-1]} ${ANNO}</h2><button type="button" id="succ" aria-label="Mese successivo" ${mese===12?"disabled":""}>▶</button></div><div class="griglia">`;
+  ["L","M","M","G","V","S","D"].forEach(x => html += `<div class="dow">${x}</div>`);
+  for (let i = 0; i < offset; i++) html += `<div class="vuota"></div>`;
+  for (let d = 1; d <= n; d++) {
+    const s = statoGiorno(mese, d);
+    if (s === "aperta") {
+      html += `<button type="button" class="porta aperta" data-d="${d}" aria-label="${d} ${MESI[mese-1]}: ${parola(mese,d).w}"><span class="n">${d}</span><small>${parola(mese,d).e}</small></button>`;
+    } else {
+      html += `<button type="button" class="porta ${s==="libera"?"":s}" data-d="${d}" ${s==="bloccata"?'aria-disabled="true"':""}>${d}</button>`;
+    }
+  }
+  $("vista").innerHTML = html + `</div>`;
+  $("prec").onclick = () => { mese--; disegna(); };
+  $("succ").onclick = () => { mese++; disegna(); };
+  document.querySelectorAll(".porta").forEach(b => b.onclick = () => {
+    const d = +b.dataset.d;
+    if (statoGiorno(mese, d) === "bloccata") {
+      b.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], {duration:250});
+      return;
+    }
+    apri(mese, d);
+  });
+}
+
+function disegnaAlbum() {
+  const voci = [];
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= PAROLE[m].length; d++)
+    if (aperte.has(chiave(m,d))) voci.push({m, d, ...parola(m,d)});
+  if (!voci.length) { $("vista").innerHTML = `<p class="tenue">Qui troverai tutte le parole che scopri. Apri la prima porta! 🚪</p>`; return; }
+  voci.reverse();
+  $("vista").innerHTML = `<div class="album">` + voci.map(v =>
+    `<button type="button" class="voce" data-m="${v.m}" data-d="${v.d}"><span class="e">${v.e}</span><span><b>${v.w}</b><span class="d">${v.d} ${MESI[v.m-1]}</span></span></button>`).join("") + `</div>`;
+  document.querySelectorAll(".voce").forEach(i => i.onclick = () => apri(+i.dataset.m, +i.dataset.d));
+}
+
+function apri(m, d) {
+  const p = parola(m, d);
+  const k = chiave(m, d);
+  const nuova = !aperte.has(k);
+  const data = dataDi(m, d);
+  const gioco = GIOCHI[giornoDellAnno(m, d) % GIOCHI.length];
+  $("scheda").innerHTML = `
+    <p class="tenue">${GIORNI[data.getDay()]} ${d} ${MESI[m-1]} ${ANNO}</p>
+    <div class="emoji" aria-hidden="true">${p.e}</div>
+    <h2 class="parola ${/^[A-Z]/.test(p.w) ? "maiusc" : ""}">${p.w}</h2>
+    <p class="definizione">${p.sig}</p>
+    <blockquote class="esempio">${p.fr}</blockquote>
+    <div class="gioco">${gioco}</div>
+    <div class="azioni">
+      <button type="button" id="ascolta">🔊 Ascolta</button>
+      <button type="button" class="primario" id="chiudi">Evviva!</button>
+    </div>`;
+  $("velo").classList.add("mostra");
+  $("ascolta").onclick = () => leggi(p);
+  $("chiudi").onclick = chiudi;
+  $("chiudi").focus();
+  if (nuova) { aperte.add(k); salva(); coriandoli(); }
+  setTimeout(() => leggi(p, true), 450);
+}
+
+function chiudi() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("velo").classList.remove("mostra");
+  disegna();
+}
+$("velo").addEventListener("click", e => { if (e.target.id === "velo") chiudi(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("velo").classList.contains("mostra")) chiudi(); });
+
+function leggi(p, soloParola) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const di = t => { const u = new SpeechSynthesisUtterance(t); u.lang = "it-IT"; u.rate = .85; speechSynthesis.speak(u); };
+  di(p.w);
+  if (!soloParola) { di(p.sig); di(p.fr); }
+}
+
+function coriandoli() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const set = ["🎉","⭐","✨","🎊","💫","🌟"];
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement("span");
+    s.className = "coriandolo"; s.textContent = set[i % set.length];
+    s.style.left = Math.random()*100 + "vw";
+    s.style.animationDuration = (2 + Math.random()*2) + "s";
+    s.style.animationDelay = Math.random()*.6 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 5000);
+  }
+}
+
+$("tab-cal").onclick = () => { tab = "cal"; disegna(); };
+$("tab-alb").onclick = () => { tab = "alb"; disegna(); };
+disegna();
+</script>
+</body>
+</html>
